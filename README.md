@@ -1,6 +1,6 @@
 # Projet Compose Multiplatform : test
 
-Ce projet a été généré avec **Compose Multiplatform 1.12.1**, **Kotlin 2.4.21** et **Android Gradle Plugin 9.3.1**, en utilisant la **toute dernière structure de dossiers officielle de JetBrains** (architecture découplée AGP 9+).
+Ce projet a été généré avec **Compose Multiplatform 1.14.0-alpha01**, **Kotlin 2.4.21** et **Android Gradle Plugin 9.3.1**, en utilisant la **toute dernière structure de dossiers officielle de JetBrains** (architecture découplée AGP 9+).
 
 ---
 
@@ -54,8 +54,8 @@ test/
 
 ## 📦 Versions des bibliothèques (`gradle/libs.versions.toml`)
 
-- **Compose Multiplatform** : `1.12.1`
-- **Compose Material 3** : `1.12.0-alpha03`
+- **Compose Multiplatform** : `1.14.0-alpha01`
+- **Compose Material 3** : `1.14.0-alpha01`
 - **Material 3 Adaptive** : `1.3.0-rc01`
 - **Kotlin** : `2.4.21` (K2 Compiler)
 - **Android Gradle Plugin (AGP)** : `9.3.1`

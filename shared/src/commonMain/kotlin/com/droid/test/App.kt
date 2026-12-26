@@ -19,6 +19,9 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,10 +58,17 @@ data class ProjectDetailItem(
     val value: String,
 )
 
+enum class AppTab(val label: String) {
+    HOME("Accueil"),
+    DETAILS("Détails"),
+    PLATFORM("Plateforme"),
+}
+
 @Composable
 @Preview
 fun App() {
     MaterialTheme {
+        var selectedTab by remember { mutableStateOf(AppTab.HOME) }
         var showDetails by remember { mutableStateOf(false) }
         val platform = remember { getPlatform() }
         val currentTime = remember {
@@ -73,7 +84,7 @@ fun App() {
                 ProjectDetailItem(
                     id = "compose_version",
                     label = "Compose Multiplatform",
-                    value = "1.12.1",
+                    value = "1.14.0-alpha01",
                 ),
                 ProjectDetailItem(
                     id = "kotlin_version",
@@ -98,130 +109,254 @@ fun App() {
             )
         }
 
-        Column(
+        Scaffold(
             modifier = Modifier
-                .safeContentPadding()
                 .fillMaxSize()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Image(
-                painter = painterResource(Res.drawable.ic_cyclone),
-                contentDescription = "Logo Compose Multiplatform",
-                modifier = Modifier.size(96.dp),
-            )
-
-            Text(
-                text = "Compose Multiplatform 1.12.1",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
+                .safeContentPadding(),
+            topBar = {
+                PrimaryTabRow(selectedTabIndex = selectedTab.ordinal) {
+                    AppTab.entries.forEach { tab ->
+                        Tab(
+                            selected = selectedTab == tab,
+                            onClick = { selectedTab = tab },
+                            text = {
+                                Text(
+                                    text = tab.label,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
+                        )
+                    }
+                }
+            },
+        ) { innerPadding ->
+            Column(
                 modifier = Modifier
-                    .padding(top = 16.dp)
-                    .semantics { heading() },
-            )
-
-            Text(
-                text = "Plateforme active : ${platform.name}",
-                fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-
-            Button(
-                onClick = { showDetails = !showDetails },
-                modifier = Modifier
-                    .padding(top = 24.dp)
-                    .semantics {
-                        stateDescription = if (showDetails) {
-                            "Développé"
-                        } else {
-                            "Réduit"
-                        }
-                    },
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(if (showDetails) "Masquer les informations" else "Plus d'infos")
-            }
+                when (selectedTab) {
+                    AppTab.HOME -> {
+                        Image(
+                            painter = painterResource(Res.drawable.ic_cyclone),
+                            contentDescription = "Logo Compose Multiplatform",
+                            modifier = Modifier.size(96.dp),
+                        )
 
-            AnimatedVisibility(visible = showDetails) {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp)
-                        .semantics {
-                            liveRegion = LiveRegionMode.Polite
-                        },
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    ),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                    ) {
                         Text(
-                            text = "Détails du projet 'test'",
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 18.sp,
+                            text = "Compose Multiplatform 1.14.0-alpha01",
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
                             modifier = Modifier
-                                .padding(bottom = 12.dp)
+                                .padding(top = 16.dp)
                                 .semantics { heading() },
                         )
 
-                        LazyColumn(
+                        Text(
+                            text = "Plateforme active : ${platform.name}",
+                            fontSize = 16.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+
+                        Button(
+                            onClick = { showDetails = !showDetails },
+                            modifier = Modifier
+                                .padding(top = 24.dp)
+                                .semantics {
+                                    stateDescription = if (showDetails) {
+                                        "Développé"
+                                    } else {
+                                        "Réduit"
+                                    }
+                                },
+                        ) {
+                            Text(if (showDetails) "Masquer le résumé" else "Plus d'infos")
+                        }
+
+                        AnimatedVisibility(visible = showDetails) {
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 16.dp)
+                                    .semantics {
+                                        liveRegion = LiveRegionMode.Polite
+                                    },
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                ),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Text(
+                                        text = "Application multiplateforme prête à l'emploi.",
+                                        textAlign = TextAlign.Center,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Button(onClick = { selectedTab = AppTab.DETAILS }) {
+                                        Text("Voir tous les détails")
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    AppTab.DETAILS -> {
+                        Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(max = 320.dp)
                                 .semantics {
-                                    collectionInfo = CollectionInfo(
-                                        rowCount = detailItems.size,
-                                        columnCount = 1,
-                                    )
+                                    liveRegion = LiveRegionMode.Polite
                                 },
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            contentPadding = PaddingValues(vertical = 4.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            ),
                         ) {
-                            itemsIndexed(
-                                items = detailItems,
-                                key = { _, item -> item.id },
-                            ) { index, item ->
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                            ) {
+                                Text(
+                                    text = "Détails du projet 'test'",
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 18.sp,
+                                    modifier = Modifier
+                                        .padding(bottom = 12.dp)
+                                        .semantics { heading() },
+                                )
+
+                                LazyColumn(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(max = 320.dp)
+                                        .semantics {
+                                            collectionInfo = CollectionInfo(
+                                                rowCount = detailItems.size,
+                                                columnCount = 1,
+                                            )
+                                        },
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    contentPadding = PaddingValues(vertical = 4.dp),
                                 ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 6.dp)
-                                            .semantics(mergeDescendants = true) {
-                                                collectionItemInfo = CollectionItemInfo(
-                                                    rowIndex = index,
-                                                    rowSpan = 1,
-                                                    columnIndex = 0,
-                                                    columnSpan = 1,
+                                    itemsIndexed(
+                                        items = detailItems,
+                                        key = { _, item -> item.id },
+                                    ) { index, item ->
+                                        Column(
+                                            modifier = Modifier.fillMaxWidth(),
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(vertical = 6.dp)
+                                                    .semantics(mergeDescendants = true) {
+                                                        collectionItemInfo = CollectionItemInfo(
+                                                            rowIndex = index,
+                                                            rowSpan = 1,
+                                                            columnIndex = 0,
+                                                            columnSpan = 1,
+                                                        )
+                                                    },
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Text(
+                                                    text = "${item.label} :",
+                                                    fontWeight = FontWeight.Medium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.weight(0.45f),
                                                 )
-                                            },
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Text(
-                                            text = "${item.label} :",
-                                            fontWeight = FontWeight.Medium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.weight(0.45f),
-                                        )
-                                        Text(
-                                            text = item.value,
-                                            fontWeight = FontWeight.Normal,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            textAlign = TextAlign.End,
-                                            modifier = Modifier.weight(0.55f),
-                                        )
+                                                Text(
+                                                    text = item.value,
+                                                    fontWeight = FontWeight.Normal,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    textAlign = TextAlign.End,
+                                                    modifier = Modifier.weight(0.55f),
+                                                )
+                                            }
+                                            if (index < detailItems.lastIndex) {
+                                                HorizontalDivider(
+                                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                                )
+                                            }
+                                        }
                                     }
-                                    if (index < detailItems.lastIndex) {
-                                        HorizontalDivider(
-                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                        )
-                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    AppTab.PLATFORM -> {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            ),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Text(
+                                    text = "Informations de plateforme",
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 18.sp,
+                                    modifier = Modifier.semantics { heading() },
+                                )
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "Plateforme :",
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = platform.name,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "Heure locale :",
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = formattedTime,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "Material 3 :",
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = "1.14.0-alpha01",
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
                                 }
                             }
                         }
